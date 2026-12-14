@@ -270,6 +270,21 @@ class Healthcareprovider extends CI_Controller
         ]);
     }
 
+    public function getDischargeFollowupDates()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'dates' => []]);
+            return;
+        }
+
+        $dates = $this->HcpModel->getDischargeFollowupDates($hcpIdDb);
+        echo json_encode([
+            'success' => true,
+            'dates' => $dates
+        ]);
+    }
+
     public function mark_discharge_followup_done()
     {
         $id = $this->input->post('id');

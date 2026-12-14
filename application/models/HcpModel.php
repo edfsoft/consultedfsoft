@@ -261,6 +261,23 @@ class HcpModel extends CI_Model
             ->result();
     }
 
+    public function getDischargeFollowupDates($hcpIdDb)
+    {
+        $rows = $this->db->select('DISTINCT DATE(pf.followup_date) as followup_date', false)
+            ->from('patient_followups pf')
+            ->join('discharge_followup_plan dfp', 'dfp.id = pf.plan_id')
+            ->join('patient_details pd', 'pd.id = dfp.patient_id')
+            ->where('pd.patientHcpDbId', $hcpIdDb)
+            ->where('pd.deleteStatus', '0')
+            ->where('pf.followup_date IS NOT NULL', null, false)
+            ->get()
+            ->result();
+
+        return array_map(function ($r) {
+            return $r->followup_date;
+        }, $rows);
+    }
+
     public function mark_discharge_followup_completed($id, $remarks = '')
     {
         return $this->db->where('id', $id)

@@ -684,19 +684,20 @@
                     background-color: #00ad8e;
                 }
 
-                .flatpickr-day.today:not(.selected) {
-                    background-color: #fff3cd !important;
+                body .flatpickr-calendar .flatpickr-day.today:not(.selected):not(.disabled):not(.flatpickr-disabled) {
+                    background: #fff3cd !important;
                     color: #856404 !important;
                     border: 2px solid #ffc107 !important;
-                    font-weight: 700;
+                    font-weight: 700 !important;
                 }
 
-                .flatpickr-day.selected,
-                .flatpickr-day.selected:hover {
-                    background-color: #00ad8e !important;
+                body .flatpickr-calendar .flatpickr-day.selected:not(.disabled):not(.flatpickr-disabled),
+                body .flatpickr-calendar .flatpickr-day.selected:hover:not(.disabled):not(.flatpickr-disabled),
+                body .flatpickr-calendar .flatpickr-day.today.selected:not(.disabled):not(.flatpickr-disabled) {
+                    background: #00ad8e !important;
                     color: #fff !important;
-                    border-color: #00ad8e !important;
-                    font-weight: 700;
+                    border: 2px solid #00ad8e !important;
+                    font-weight: 700 !important;
                 }
 
                 #fuDlFromDate,

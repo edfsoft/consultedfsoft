@@ -70,41 +70,66 @@
             ?>
             <section>
                 <div class="card rounded">
-                    <div class="d-sm-flex justify-content-between mt-2 p-3 pt-sm-4 px-sm-4">
-                        <p style="font-size: 24px; font-weight: 500">
+                    <div class="d-sm-flex justify-content-between align-items-center mt-2 p-3 pb-2 pt-sm-3 px-sm-4">
+                        <p class="mb-0" style="font-size: 24px; font-weight: 500">
                             Patients
                         </p>
                         <a href="<?php echo base_url() . 'Healthcareprovider/patientform'; ?>">
-                            <button style="background-color: #00ad8e;" class="text-light border-0 rounded float-end p-2">
-                                <i class="bi bi-plus-square-fill"></i> Add Patient
+                            <button style="background-color: #00ad8e;" class="text-light border-0 rounded float-end px-3 py-2">
+                                <i class="bi bi-plus-square-fill me-1"></i> Add Patient
                             </button>
                         </a>
                     </div>
-                    <?php if (isset($patientList[0]['id'])) {
+                    <?php if ((isset($totalPatientCount) && $totalPatientCount > 0) || (isset($patientList) && count($patientList) > 0)) {
                         ?>
-                        <div id="entriesPerPage" class="d-md-flex align-items-center justify-content-between m-3">
-                            <select id="filterDropdown" class="form-select border border-2 rounded-3 px-3 py-2"
-                                style="height: 50px; width: 250px;">
-                                <option value="All">Filter (All Genders)</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                            </select>
-                            <div class="d-flex align-items-center position-relative pt-2 pt-md-0">
-                                <input type="text" id="searchBar" class="border border-2 rounded-3 px-3 py-2"
-                                    style="height: 50px; width: 260px" placeholder="Search (ID / NAME / MOBILE)">
-                                <span id="clearSearch" class="position-absolute"
-                                    style="right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; display: none; font-size: 22px;">×</span>
+                        <div class="px-sm-4 px-3 py-1">
+                            <!-- Line 1: Gender Filter (Left) & Patient Search (Right) -->
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                <select id="filterDropdown" class="form-select border border-2 rounded-2 px-3 py-1"
+                                    style="height: 40px; width: 220px; font-size: 14px;">
+                                    <option value="All">Filter (All Genders)</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                                <div class="d-flex align-items-center position-relative">
+                                    <input type="text" id="searchBar" class="form-control border border-2 rounded-2 px-3 py-1"
+                                        style="height: 40px; width: 270px; font-size: 14px;" placeholder="Search (ID / NAME / MOBILE)">
+                                    <span id="clearSearch" class="position-absolute"
+                                        style="right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; display: none; font-size: 20px; line-height: 1;">×</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="ps-4">
-                            <label for="itemsPerPageDropdown">Show </label>
-                            <select id="itemsPerPageDropdown"
-                                class="form-select d-inline-block border border-2 rounded-2 w-auto mx-2">
-                                <option value="10" selected>10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                            </select>
-                            <label for="itemsPerPageDropdown">Entries </label>
+
+                            <!-- Line 2: Show Entries (Left) & Clinical Category Filter + Clinical Search (Right) -->
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                                <div class="d-flex align-items-center text-muted" style="font-size: 14px;">
+                                    <label for="itemsPerPageDropdown" class="me-1 mb-0">Show</label>
+                                    <select id="itemsPerPageDropdown" class="form-select border border-2 rounded-2 mx-1"
+                                        style="height: 40px; width: 75px; font-size: 14px; padding: 2px 8px;">
+                                        <option value="10" selected>10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                    </select>
+                                    <label for="itemsPerPageDropdown" class="ms-1 mb-0">Entries</label>
+                                </div>
+                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                    <select id="clinicalCategoryDropdown" class="form-select border border-2 rounded-2 px-3 py-1"
+                                        style="height: 40px; width: 220px; font-size: 14px;">
+                                        <option value="All">All Clinical Topics</option>
+                                        <option value="Diagnosis">Diagnosis</option>
+                                        <option value="Symptoms">Symptoms</option>
+                                        <option value="Medicines">Medicines</option>
+                                        <option value="Findings">Findings</option>
+                                        <option value="Investigations">Investigations</option>
+                                        <option value="Advices">Advices</option>
+                                    </select>
+                                    <div class="d-flex align-items-center position-relative">
+                                        <input type="text" id="clinicalSearchBar" class="form-control border border-2 rounded-2 px-3 py-1"
+                                            style="height: 40px; width: 270px; font-size: 14px;" placeholder="Search Clinical (e.g. Diabetes)">
+                                        <span id="clearClinicalSearch" class="position-absolute"
+                                            style="right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; display: none; font-size: 20px; line-height: 1;">×</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="card-body ps-2 p-sm-4">
                             <div class="table-responsive">
@@ -145,144 +170,172 @@
             </section>
 
             <script>
-                let itemsPerPagePatients = 10;
-                const patientDetails = <?php echo json_encode($patientList); ?>;
-
-                let filteredPatientDetails = [...patientDetails];
-                const initialPagePatients = parseInt(localStorage.getItem('currentPagePatients')) || 1;
-
+                const baseUrl = '<?php echo base_url(); ?>';
+                let itemsPerPagePatients = parseInt(localStorage.getItem('itemsPerPagePatients')) || 10;
+                let currentPagePatients = parseInt(localStorage.getItem('currentPagePatients')) || 1;
                 let sortBy = 'id';
                 let sortOrder = 'desc';
+                let searchDebounceTimer = null;
+                let clinicalSearchDebounceTimer = null;
 
                 const itemsPerPageDropdown = document.getElementById('itemsPerPageDropdown');
                 const searchBar = document.getElementById('searchBar');
                 const clearSearch = document.getElementById('clearSearch');
                 const filterDropdown = document.getElementById('filterDropdown');
+                const clinicalCategoryDropdown = document.getElementById('clinicalCategoryDropdown');
+                const clinicalSearchBar = document.getElementById('clinicalSearchBar');
+                const clearClinicalSearch = document.getElementById('clearClinicalSearch');
                 const sortPatientId = document.getElementById('sortPatientId');
                 const sortPatientName = document.getElementById('sortPatientName');
                 const sortIdIndicator = document.getElementById('sortIdIndicator');
                 const sortNameIndicator = document.getElementById('sortNameIndicator');
 
-                // Load saved itemsPerPage
-                const savedItemsPerPage = parseInt(localStorage.getItem('itemsPerPagePatients')) || itemsPerPagePatients;
-                itemsPerPageDropdown.value = savedItemsPerPage;
-                itemsPerPagePatients = savedItemsPerPage;
+                if (itemsPerPageDropdown) {
+                    itemsPerPageDropdown.value = itemsPerPagePatients;
 
-                // Event Listeners
-                itemsPerPageDropdown.addEventListener('change', (event) => {
-                    itemsPerPagePatients = parseInt(event.target.value);
-                    localStorage.setItem('itemsPerPagePatients', itemsPerPagePatients);
-                    applyFilters();
-                });
+                    itemsPerPageDropdown.addEventListener('change', (event) => {
+                        itemsPerPagePatients = parseInt(event.target.value);
+                        localStorage.setItem('itemsPerPagePatients', itemsPerPagePatients);
+                        fetchPatients(1);
+                    });
+                }
 
-                searchBar.addEventListener('input', () => {
-                    toggleClearIcons();
-                    applyFilters();
-                });
+                if (searchBar) {
+                    searchBar.addEventListener('input', () => {
+                        toggleClearIcons();
+                        clearTimeout(searchDebounceTimer);
+                        searchDebounceTimer = setTimeout(() => {
+                            fetchPatients(1);
+                        }, 300);
+                    });
+                }
 
-                clearSearch.addEventListener('click', () => {
-                    searchBar.value = '';
-                    toggleClearIcons();
-                    applyFilters();
-                });
+                if (clearSearch) {
+                    clearSearch.addEventListener('click', () => {
+                        searchBar.value = '';
+                        toggleClearIcons();
+                        fetchPatients(1);
+                    });
+                }
 
-                filterDropdown.addEventListener('change', applyFilters);
+                if (clinicalSearchBar) {
+                    clinicalSearchBar.addEventListener('input', () => {
+                        toggleClearIcons();
+                        clearTimeout(clinicalSearchDebounceTimer);
+                        clinicalSearchDebounceTimer = setTimeout(() => {
+                            fetchPatients(1);
+                        }, 300);
+                    });
+                }
 
-                // Sorting click handlers
-                sortPatientId.addEventListener('click', () => {
-                    if (sortBy === 'id') {
-                        sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
-                    } else {
-                        sortBy = 'id';
-                        sortOrder = 'desc';  // Default to descending when switching to ID
-                    }
-                    updateSortIndicators();
-                    applyFilters();
-                });
+                if (clearClinicalSearch) {
+                    clearClinicalSearch.addEventListener('click', () => {
+                        clinicalSearchBar.value = '';
+                        toggleClearIcons();
+                        fetchPatients(1);
+                    });
+                }
 
-                sortPatientName.addEventListener('click', () => {
-                    if (sortBy === 'name') {
-                        sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
-                    } else {
-                        sortBy = 'name';
-                        sortOrder = 'asc';
-                    }
-                    updateSortIndicators();
-                    applyFilters();
-                });
+                if (clinicalCategoryDropdown) {
+                    clinicalCategoryDropdown.addEventListener('change', () => {
+                        fetchPatients(1);
+                    });
+                }
+
+                if (filterDropdown) {
+                    filterDropdown.addEventListener('change', () => {
+                        fetchPatients(1);
+                    });
+                }
+
+                if (sortPatientId) {
+                    sortPatientId.addEventListener('click', () => {
+                        if (sortBy === 'id') {
+                            sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+                        } else {
+                            sortBy = 'id';
+                            sortOrder = 'desc';
+                        }
+                        updateSortIndicators();
+                        fetchPatients(1);
+                    });
+                }
+
+                if (sortPatientName) {
+                    sortPatientName.addEventListener('click', () => {
+                        if (sortBy === 'name') {
+                            sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+                        } else {
+                            sortBy = 'name';
+                            sortOrder = 'asc';
+                        }
+                        updateSortIndicators();
+                        fetchPatients(1);
+                    });
+                }
 
                 function updateSortIndicators() {
-                    sortIdIndicator.textContent = (sortBy === 'id') ? (sortOrder === 'asc' ? '🡱' : '🡳') : '';
-                    sortNameIndicator.textContent = (sortBy === 'name') ? (sortOrder === 'asc' ? '🡱' : '🡳') : '';
+                    if (sortIdIndicator) sortIdIndicator.textContent = (sortBy === 'id') ? (sortOrder === 'asc' ? '🡱' : '🡳') : '';
+                    if (sortNameIndicator) sortNameIndicator.textContent = (sortBy === 'name') ? (sortOrder === 'asc' ? '🡱' : '🡳') : '';
                 }
 
                 function toggleClearIcons() {
-                    clearSearch.style.display = searchBar.value ? 'block' : 'none';
+                    if (clearSearch && searchBar) {
+                        clearSearch.style.display = searchBar.value ? 'block' : 'none';
+                    }
+                    if (clearClinicalSearch && clinicalSearchBar) {
+                        clearClinicalSearch.style.display = clinicalSearchBar.value ? 'block' : 'none';
+                    }
                 }
 
-                function applyFilters() {
-                    const searchTerm = searchBar.value.toLowerCase();
-                    const genderFilter = filterDropdown.value;
-
-                    let filtered = patientDetails.filter((patient) => {
-                        const fullName = `${patient.firstName || ''} ${patient.lastName || ''}`.trim();
-                        const patientId = patient.patientId || '';
-                        const mobileNumber = patient.mobileNumber || '';
-                        const alternateMobileNumber = patient.alternateMobile || '';
-
-                        const matchesSearch =
-                            fullName.toLowerCase().includes(searchTerm) ||
-                            patientId.toLowerCase().includes(searchTerm) ||
-                            mobileNumber.includes(searchTerm) ||
-                            alternateMobileNumber.includes(searchTerm);
-
-                        let matchesGender = true;
-                        if (genderFilter !== 'All') {
-                            matchesGender = patient.gender === genderFilter;
-                        }
-
-                        return matchesSearch && matchesGender;
-                    });
-
-                    // Apply sorting based on current sortBy and sortOrder
-                    filtered.sort((a, b) => {
-                        if (sortBy === 'id') {
-                            const idA = (a.patientId || '').toString().toLowerCase();
-                            const idB = (b.patientId || '').toString().toLowerCase();
-                            return sortOrder === 'asc'
-                                ? idA.localeCompare(idB)
-                                : idB.localeCompare(idA);
-                        } else if (sortBy === 'name') {
-                            const nameA = `${a.firstName || ''} ${a.lastName || ''}`.trim().toLowerCase();
-                            const nameB = `${b.firstName || ''} ${b.lastName || ''}`.trim().toLowerCase();
-                            return sortOrder === 'asc'
-                                ? nameA.localeCompare(nameB)
-                                : nameB.localeCompare(nameA);
-                        }
-                        return 0;
-                    });
-
-                    filteredPatientDetails = filtered;
-                    displayPatientPage(1);
-                }
-
-                function displayPatientPage(page) {
+                function fetchPatients(page) {
+                    currentPagePatients = page;
                     localStorage.setItem('currentPagePatients', page);
+
+                    const searchTerm = searchBar ? searchBar.value.trim() : '';
+                    const genderFilter = filterDropdown ? filterDropdown.value : 'All';
+                    const clinicalSearchTerm = clinicalSearchBar ? clinicalSearchBar.value.trim() : '';
+                    const clinicalCat = clinicalCategoryDropdown ? clinicalCategoryDropdown.value : 'All';
+
+                    const params = new URLSearchParams({
+                        page: page,
+                        limit: itemsPerPagePatients,
+                        search: searchTerm,
+                        gender: genderFilter,
+                        sortBy: sortBy,
+                        sortOrder: sortOrder,
+                        clinicalSearch: clinicalSearchTerm,
+                        clinicalCategory: clinicalCat
+                    });
+
+                    fetch(`${baseUrl}Healthcareprovider/getPatientsAjax?${params.toString()}`)
+                        .then(res => res.json())
+                        .then(response => {
+                            renderPatientTable(response, page);
+                        })
+                        .catch(err => {
+                            console.error('Error fetching patients:', err);
+                        });
+                }
+
+                function renderPatientTable(response, page) {
+                    const data = response.data || [];
+                    const totalRecords = response.filteredRecords !== undefined ? response.filteredRecords : data.length;
                     const start = (page - 1) * itemsPerPagePatients;
-                    const end = start + itemsPerPagePatients;
-                    const itemsToShow = filteredPatientDetails.slice(start, end);
+                    const end = start + data.length;
 
                     const patientContainer = document.getElementById('patientContainer');
+                    if (!patientContainer) return;
                     patientContainer.innerHTML = '';
 
-                    updateEntriesInfo(start + 1, Math.min(end, filteredPatientDetails.length), filteredPatientDetails.length);
+                    updateEntriesInfo(data.length > 0 ? start + 1 : 0, end, totalRecords);
 
-                    if (itemsToShow.length === 0) {
+                    if (data.length === 0) {
                         const noMatchesRow = document.createElement('tr');
                         noMatchesRow.innerHTML = '<td colspan="8" class="text-center">No matches found.</td>';
                         patientContainer.appendChild(noMatchesRow);
                     } else {
-                        itemsToShow.forEach((value, index) => {
+                        data.forEach((value, index) => {
                             let currentAge = value.age;
 
                             if (value.derived_dob) {
@@ -301,51 +354,58 @@
                                 currentAge = yearsDiff;
                             }
 
+                            const photoUrl = value.profilePhoto && value.profilePhoto !== 'No data'
+                                ? `${baseUrl}uploads/${value.profilePhoto}`
+                                : `${baseUrl}assets/BlankProfile.jpg`;
+
                             const patientRow = document.createElement('tr');
                             patientRow.innerHTML = `
-                    <td class="pt-3">${start + index + 1}.</td>
-                    <td class="px-2">
-                        <img src="${value.profilePhoto && value.profilePhoto !== 'No data' ? '<?php echo base_url(); ?>uploads/' + value.profilePhoto : '<?php echo base_url(); ?>assets/BlankProfile.jpg'}" 
-                             alt="Profile" width="40" height="40" class="rounded-circle"  
-                             onerror="this.onerror=null;this.src='<?= base_url('assets/BlankProfile.jpg') ?>';">
-                    </td>
-                    <td style="font-size: 16px" class="pt-3">
-                        <a href="<?php echo base_url('Consultation/consultation/'); ?>${value.id}" class="fieldLink text-dark"> ${value.patientId}</a>
-                    </td>
-                    <td style="font-size: 16px" class="pt-3">
-                        <a href="<?php echo base_url('Consultation/consultation/'); ?>${value.id}" class="fieldLink text-dark"> ${value.firstName} ${value.lastName}</a>
-                    </td>
-                    <td style="font-size: 16px" class="pt-3">
-                        <a href="<?php echo base_url('Consultation/consultation/'); ?>${value.id}" class="fieldLink text-dark"> ${value.mobileNumber}</a>
-                    </td>
-                    <td style="font-size: 16px" class="pt-3">
-                        <a href="<?php echo base_url('Consultation/consultation/'); ?>${value.id}" class="fieldLink text-dark"> ${value.gender}</a>
-                    </td>
-                    <td style="font-size: 16px" class="pt-3">
-                        <a href="<?php echo base_url('Consultation/consultation/'); ?>${value.id}" class="fieldLink text-dark"> ${currentAge}</a>
-                    </td>
-                    <td class="pt-2" style="font-size: 16px;">
-                        <a href="<?php echo base_url(); ?>Healthcareprovider/patientdetails/${value.id}" class="px-1">
-                            <button class="btn btn-success mb-1"><i class="bi bi-eye"></i></button>
-                        </a>
-                        <a href="<?php echo base_url(); ?>Consultation/consultation/${value.id}" class="">
-                            <button class="btn btn-secondary text-light mb-1"><i class="bi bi-calendar-check"></i></button>
-                        </a>
-                    </td>`;
+                                <td class="pt-3">${start + index + 1}.</td>
+                                <td class="px-2">
+                                    <img src="${photoUrl}" 
+                                         alt="Profile" width="40" height="40" class="rounded-circle"  
+                                         onerror="this.onerror=null;this.src='${baseUrl}assets/BlankProfile.jpg';">
+                                </td>
+                                <td style="font-size: 16px" class="pt-3">
+                                    <a href="${baseUrl}Consultation/consultation/${value.id}" class="fieldLink text-dark">${value.patientId}</a>
+                                </td>
+                                <td style="font-size: 16px" class="pt-3">
+                                    <a href="${baseUrl}Consultation/consultation/${value.id}" class="fieldLink text-dark">${value.firstName} ${value.lastName || ''}</a>
+                                </td>
+                                <td style="font-size: 16px" class="pt-3">
+                                    <a href="${baseUrl}Consultation/consultation/${value.id}" class="fieldLink text-dark">${value.mobileNumber || ''}</a>
+                                </td>
+                                <td style="font-size: 16px" class="pt-3">
+                                    <a href="${baseUrl}Consultation/consultation/${value.id}" class="fieldLink text-dark">${value.gender || ''}</a>
+                                </td>
+                                <td style="font-size: 16px" class="pt-3">
+                                    <a href="${baseUrl}Consultation/consultation/${value.id}" class="fieldLink text-dark">${currentAge || ''}</a>
+                                </td>
+                                <td class="pt-2" style="font-size: 16px;">
+                                    <a href="${baseUrl}Healthcareprovider/patientdetails/${value.id}" class="px-1">
+                                        <button class="btn btn-success mb-1"><i class="bi bi-eye"></i></button>
+                                    </a>
+                                    <a href="${baseUrl}Consultation/consultation/${value.id}" class="">
+                                        <button class="btn btn-secondary text-light mb-1"><i class="bi bi-calendar-check"></i></button>
+                                    </a>
+                                </td>`;
                             patientContainer.appendChild(patientRow);
                         });
                     }
-                    generatePatientPagination(filteredPatientDetails.length, page);
+                    generatePatientPagination(totalRecords, page);
                 }
 
                 function updateEntriesInfo(start, end, totalEntries) {
                     const entriesInfo = document.getElementById('entriesInfo');
-                    entriesInfo.textContent = `Showing ${start} to ${end} of ${totalEntries} entries.`;
+                    if (entriesInfo) {
+                        entriesInfo.textContent = `Showing ${start} to ${end} of ${totalEntries} entries.`;
+                    }
                 }
 
                 function generatePatientPagination(totalItems, currentPage) {
-                    const totalPages = Math.ceil(totalItems / itemsPerPagePatients);
+                    const totalPages = Math.ceil(totalItems / itemsPerPagePatients) || 1;
                     const paginationContainer = document.getElementById('paginationContainerPatients');
+                    if (!paginationContainer) return;
                     paginationContainer.innerHTML = '';
 
                     const ul = document.createElement('ul');
@@ -353,7 +413,7 @@
 
                     const prevLi = document.createElement('li');
                     prevLi.innerHTML = `<a href="#"><button type="button" class="bg-light border px-3 py-2" ${currentPage === 1 ? 'disabled' : ''}>Previous</button></a>`;
-                    prevLi.onclick = (e) => { e.preventDefault(); if (currentPage > 1) displayPatientPage(currentPage - 1); };
+                    prevLi.onclick = (e) => { e.preventDefault(); if (currentPage > 1) fetchPatients(currentPage - 1); };
                     ul.appendChild(prevLi);
 
                     const startPage = Math.max(1, currentPage - 2);
@@ -362,22 +422,23 @@
                     for (let i = startPage; i <= endPage; i++) {
                         const li = document.createElement('li');
                         li.innerHTML = `<a href="#"><button type="button" class="btn border px-3 py-2 ${i === currentPage ? 'text-light' : ''}" style="background-color: ${i === currentPage ? '#00ad8e' : 'transparent'};">${i}</button></a>`;
-                        li.onclick = (e) => { e.preventDefault(); displayPatientPage(i); };
+                        li.onclick = (e) => { e.preventDefault(); fetchPatients(i); };
                         ul.appendChild(li);
                     }
 
                     const nextLi = document.createElement('li');
-                    nextLi.innerHTML = `<a href="#"><button type="button" class="border px-3 py-2" ${currentPage === totalPages ? 'disabled' : ''}>Next</button></a>`;
-                    nextLi.onclick = (e) => { e.preventDefault(); if (currentPage < totalPages) displayPatientPage(currentPage + 1); };
+                    nextLi.innerHTML = `<a href="#"><button type="button" class="border px-3 py-2" ${currentPage >= totalPages ? 'disabled' : ''}>Next</button></a>`;
+                    nextLi.onclick = (e) => { e.preventDefault(); if (currentPage < totalPages) fetchPatients(currentPage + 1); };
                     ul.appendChild(nextLi);
 
                     paginationContainer.appendChild(ul);
                 }
 
-                // Initial load - Show 🡳 on ID and sort by ID descending by default
-                updateSortIndicators();
-                toggleClearIcons();
-                applyFilters();  // Will sort by Patient ID descending on first load
+                if (document.getElementById('patientContainer')) {
+                    updateSortIndicators();
+                    toggleClearIcons();
+                    fetchPatients(currentPagePatients);
+                }
             </script>
 
             <?php

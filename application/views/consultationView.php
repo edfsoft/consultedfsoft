@@ -6338,8 +6338,20 @@
                 btn.addEventListener('click', (e) => { e.preventDefault(); delMedModal.hide(); });
             });
 
+            let selectedMedicineIndex = -1;
+
+            function updateMedicineHighlight(items) {
+                items.forEach((el, idx) => {
+                    el.style.backgroundColor = idx === selectedMedicineIndex ? "#8db8afff" : "transparent";
+                });
+                if (selectedMedicineIndex >= 0 && items[selectedMedicineIndex]) {
+                    items[selectedMedicineIndex].scrollIntoView({ block: "nearest" });
+                }
+            }
+
             function renderMedicinesSuggestions() {
                 if (!medicinesInput) return;
+                selectedMedicineIndex = -1;
                 const query = medicinesInput.value.trim().toLowerCase();
                 medicinesSuggestionsBox.innerHTML = "";
                 if (addBtn) addBtn.style.display = 'block';
@@ -6371,14 +6383,21 @@
                     //if (addBtn) addBtn.style.display = 'none';
 
                     if (medicinesSuggestionsBox && query !== "") {
-                        filtered.forEach(item => {
+                        filtered.forEach((item, idx) => {
                             const div = document.createElement("div");
-                            div.className = "d-flex justify-content-between align-items-center border-bottom";
+                            div.className = "d-flex justify-content-between align-items-center border-bottom suggestion-item";
                             div.style.cursor = "pointer";
                             div.style.padding = "1px 6px";
 
-                            div.addEventListener("mouseenter", () => { div.style.backgroundColor = "#8db8afff"; });
-                            div.addEventListener("mouseleave", () => { div.style.backgroundColor = "transparent"; });
+                            div.addEventListener("mouseenter", () => {
+                                selectedMedicineIndex = idx;
+                                updateMedicineHighlight(medicinesSuggestionsBox.querySelectorAll(".suggestion-item"));
+                            });
+                            div.addEventListener("mouseleave", () => {
+                                if (selectedMedicineIndex !== idx) {
+                                    div.style.backgroundColor = "transparent";
+                                }
+                            });
 
                             const spanName = document.createElement("span");
                             spanName.className = "flex-grow-1";
@@ -6433,6 +6452,7 @@
             }
 
             function clearSearch() {
+                selectedMedicineIndex = -1;
                 medicinesInput.value = "";
                 medicinesSuggestionsBox.style.display = "none";
                 if (clearBtn) clearBtn.style.display = "none";
@@ -6576,7 +6596,21 @@
                 medicinesInput.addEventListener("input", renderMedicinesSuggestions);
                 medicinesInput.addEventListener("focus", renderMedicinesSuggestions);
                 medicinesInput.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter" && medicinesInput.value.trim() !== "") {
+                    const items = medicinesSuggestionsBox ? medicinesSuggestionsBox.querySelectorAll(".suggestion-item") : [];
+                    const isDropdownVisible = medicinesSuggestionsBox && medicinesSuggestionsBox.style.display !== "none" && items.length > 0;
+
+                    if (e.key === "ArrowDown" && isDropdownVisible) {
+                        e.preventDefault();
+                        selectedMedicineIndex = (selectedMedicineIndex + 1) % items.length;
+                        updateMedicineHighlight(items);
+                    } else if (e.key === "ArrowUp" && isDropdownVisible) {
+                        e.preventDefault();
+                        selectedMedicineIndex = (selectedMedicineIndex - 1 + items.length) % items.length;
+                        updateMedicineHighlight(items);
+                    } else if (e.key === "Enter" && isDropdownVisible && selectedMedicineIndex >= 0 && items[selectedMedicineIndex]) {
+                        e.preventDefault();
+                        items[selectedMedicineIndex].click();
+                    } else if (e.key === "Enter" && medicinesInput.value.trim() !== "") {
                         e.preventDefault();
                         const q = medicinesInput.value.trim().toLowerCase();
                         const founds = medicinesData.filter(m => m.medicineName.toLowerCase() === q);

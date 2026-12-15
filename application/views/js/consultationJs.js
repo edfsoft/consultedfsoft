@@ -300,11 +300,7 @@ function validateFollowupForm() {
 		isValid = false;
 	}
 
-	if (discharge && review && (interval === "" || interval === null)) {
-		document.getElementById("interval_err").innerText =
-			"Please enter interval in days";
-		isValid = false;
-	} else if (interval !== "" && interval !== null && parseInt(interval) < 0) {
+	if (interval !== "" && interval !== null && parseInt(interval) < 0) {
 		document.getElementById("interval_err").innerText =
 			"Interval cannot be negative";
 		isValid = false;

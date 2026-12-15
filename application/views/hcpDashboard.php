@@ -664,6 +664,42 @@
                     cursor: pointer;
                 }
 
+                .flatpickr-day.has-followup-data:not(.selected) {
+                    background-color: #e6f7f4;
+                    color: #00ad8e;
+                    font-weight: 700;
+                    border-color: #00ad8e;
+                    position: relative;
+                }
+
+                .flatpickr-day.has-followup-data:not(.selected)::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 3px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    width: 5px;
+                    height: 5px;
+                    border-radius: 50%;
+                    background-color: #00ad8e;
+                }
+
+                body .flatpickr-calendar .flatpickr-day.today:not(.selected):not(.disabled):not(.flatpickr-disabled) {
+                    background: #fff3cd !important;
+                    color: #856404 !important;
+                    border: 2px solid #ffc107 !important;
+                    font-weight: 700 !important;
+                }
+
+                body .flatpickr-calendar .flatpickr-day.selected:not(.disabled):not(.flatpickr-disabled),
+                body .flatpickr-calendar .flatpickr-day.selected:hover:not(.disabled):not(.flatpickr-disabled),
+                body .flatpickr-calendar .flatpickr-day.today.selected:not(.disabled):not(.flatpickr-disabled) {
+                    background: #00ad8e !important;
+                    color: #fff !important;
+                    border: 2px solid #00ad8e !important;
+                    font-weight: 700 !important;
+                }
+
                 #fuDlFromDate,
                 #fuDlToDate,
                 #pdDlFromDate,
@@ -2068,13 +2104,19 @@
                     }
 
                     function formatApiDate(date) {
-                        return date.toISOString().split('T')[0];
+                        const yyyy = date.getFullYear();
+                        const mm = String(date.getMonth() + 1).padStart(2, '0');
+                        const dd = String(date.getDate()).padStart(2, '0');
+                        return `${yyyy}-${mm}-${dd}`;
                     }
 
                     function updateHeader() {
                         dateEl.textContent = formatDisplayDate(currentDate);
                         dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
                         calIn.value = formatApiDate(currentDate);
+                        if (fpFollowup) {
+                            fpFollowup.setDate(currentDate, false);
+                        }
                     }
 
                     function loadCompletedConsult() {
@@ -2173,7 +2215,10 @@
                     }
 
                     function formatApiDate(date) {
-                        return date.toISOString().split('T')[0];
+                        const yyyy = date.getFullYear();
+                        const mm = String(date.getMonth() + 1).padStart(2, '0');
+                        const dd = String(date.getDate()).padStart(2, '0');
+                        return `${yyyy}-${mm}-${dd}`;
                     }
 
                     function formatConsultDate(dateStr) {
@@ -2281,6 +2326,9 @@
                     const today = new Date();
 
                     const baseUrl = '<?= base_url("Healthcareprovider/getDischargeFollwupByDate") ?>';
+                    const datesUrl = '<?= base_url("Healthcareprovider/getDischargeFollowupDates") ?>';
+                    let followupDatesSet = new Set();
+                    let fpFollowup = null;
 
                     function formatDisplayDate(date) {
                         return date.toLocaleDateString('en-GB', {
@@ -2289,13 +2337,19 @@
                     }
 
                     function formatApiDate(date) {
-                        return date.toISOString().split('T')[0];
+                        const yyyy = date.getFullYear();
+                        const mm = String(date.getMonth() + 1).padStart(2, '0');
+                        const dd = String(date.getDate()).padStart(2, '0');
+                        return `${yyyy}-${mm}-${dd}`;
                     }
 
                     function updateHeader() {
                         dateEl.textContent = formatDisplayDate(currentDate);
                         dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
                         calIn.value = formatApiDate(currentDate);
+                        if (fpFollowup) {
+                            fpFollowup.setDate(currentDate, false);
+                        }
                     }
 
                     function loadFollowups() {
@@ -2371,12 +2425,38 @@
                         loadFollowups();
                     };
 
-                    calIcon.onclick = () => calIn.showPicker();
+                    fpFollowup = flatpickr(calIn, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: currentDate,
+                        positionElement: calIcon,
+                        onDayCreate: function (dObj, dStr, fp, dayElem) {
+                            const d = dayElem.dateObj;
+                            const yyyy = d.getFullYear();
+                            const mm = String(d.getMonth() + 1).padStart(2, '0');
+                            const dd = String(d.getDate()).padStart(2, '0');
+                            const dateKey = `${yyyy}-${mm}-${dd}`;
+                            if (followupDatesSet.has(dateKey)) {
+                                dayElem.classList.add('has-followup-data');
+                            }
+                        },
+                        onChange: function (selectedDates) {
+                            if (selectedDates.length) {
+                                currentDate = selectedDates[0];
+                                loadFollowups();
+                            }
+                        }
+                    });
 
-                    calIn.onchange = () => {
-                        currentDate = new Date(calIn.value);
-                        loadFollowups();
-                    };
+                    fetch(datesUrl)
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success && Array.isArray(res.dates)) {
+                                followupDatesSet = new Set(res.dates);
+                                fpFollowup.redraw();
+                            }
+                        });
+
+                    calIcon.onclick = () => fpFollowup.open();
 
                     loadFollowups();
                 });

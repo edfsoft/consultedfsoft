@@ -2114,9 +2114,6 @@
                         dateEl.textContent = formatDisplayDate(currentDate);
                         dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
                         calIn.value = formatApiDate(currentDate);
-                        if (fpFollowup) {
-                            fpFollowup.setDate(currentDate, false);
-                        }
                     }
 
                     function loadCompletedConsult() {
@@ -2347,9 +2344,6 @@
                         dateEl.textContent = formatDisplayDate(currentDate);
                         dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
                         calIn.value = formatApiDate(currentDate);
-                        if (fpFollowup) {
-                            fpFollowup.setDate(currentDate, false);
-                        }
                     }
 
                     function loadFollowups() {

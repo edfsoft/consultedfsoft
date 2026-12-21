@@ -248,6 +248,26 @@ class Healthcareprovider extends CI_Controller
         ]);
     }
 
+    public function getDischargeSummaryByDate()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+            return;
+        }
+
+        $date = $this->input->get('date');
+        $dischargeDate = $date ? date('Y-m-d', strtotime($date)) : date('Y-m-d');
+
+        $data = $this->HcpModel->getDischargeSummaryByDate($hcpIdDb, $dischargeDate);
+
+        echo json_encode([
+            'success' => true,
+            'date' => $dischargeDate,
+            'data' => $data
+        ]);
+    }
+
     public function getDischargeFollwupByDate()
     {
         $hcpIdDb = $this->session->userdata('hcpIdDb');
@@ -267,6 +287,51 @@ class Healthcareprovider extends CI_Controller
         echo json_encode([
             'success' => true,
             'data' => $data
+        ]);
+    }
+
+    public function getCompletedConsultDates()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'dates' => []]);
+            return;
+        }
+
+        $dates = $this->HcpModel->getCompletedConsultDates($hcpIdDb);
+        echo json_encode([
+            'success' => true,
+            'dates' => $dates
+        ]);
+    }
+
+    public function getFollowUpConsultDates()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'dates' => []]);
+            return;
+        }
+
+        $dates = $this->HcpModel->getFollowUpConsultDates($hcpIdDb);
+        echo json_encode([
+            'success' => true,
+            'dates' => $dates
+        ]);
+    }
+
+    public function getDischargeSummaryDates()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'dates' => []]);
+            return;
+        }
+
+        $dates = $this->HcpModel->getDischargeSummaryDates($hcpIdDb);
+        echo json_encode([
+            'success' => true,
+            'dates' => $dates
         ]);
     }
 

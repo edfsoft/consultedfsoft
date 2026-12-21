@@ -247,6 +247,19 @@ class HcpModel extends CI_Model
     }
 
 
+    public function getDischargeSummaryByDate($hcpIdDb, $date)
+    {
+        return $this->db->select('dfp.id as plan_id, dfp.appointment_date, dfp.discharge_date, dfp.next_review_date, dfp.notes, CONCAT(pd.firstName, " ", pd.lastName) as patient_name, pd.patientId, pd.mobileNumber, pd.id as patientDbId')
+            ->from('discharge_followup_plan dfp')
+            ->join('patient_details pd', 'pd.id = dfp.patient_id')
+            ->where('DATE(dfp.discharge_date)', $date)
+            ->where('pd.patientHcpDbId', $hcpIdDb)
+            ->where('pd.deleteStatus', '0')
+            ->order_by('dfp.id', 'DESC')
+            ->get()
+            ->result();
+    }
+
     public function getDischargeFollwupByDate($hcpIdDb, $date)
     {
         return $this->db->select('pf.id, pf.status, pf.followup_date, dfp.patient_id, dfp.appointment_date, dfp.discharge_date, dfp.next_review_date, dfp.notes, CONCAT(pd.firstName, " ", pd.lastName) as patient_name, pd.patientId, pd.mobileNumber, pd.id as patientDbId')
@@ -259,6 +272,50 @@ class HcpModel extends CI_Model
             ->order_by('pf.id', 'DESC')
             ->get()
             ->result();
+    }
+
+    public function getCompletedConsultDates($hcpIdDb)
+    {
+        $rows = $this->db->select('DISTINCT DATE(c.consult_date) as consult_date', false)
+            ->from('consultations c')
+            ->where('c.doctor_id', $hcpIdDb)
+            ->where('c.consult_date IS NOT NULL', null, false)
+            ->get()
+            ->result();
+
+        return array_map(function ($r) {
+            return $r->consult_date;
+        }, $rows);
+    }
+
+    public function getFollowUpConsultDates($hcpIdDb)
+    {
+        $rows = $this->db->select('DISTINCT DATE(c.next_follow_up) as follow_up_date', false)
+            ->from('consultations c')
+            ->where('c.doctor_id', $hcpIdDb)
+            ->where('c.next_follow_up IS NOT NULL', null, false)
+            ->get()
+            ->result();
+
+        return array_map(function ($r) {
+            return $r->follow_up_date;
+        }, $rows);
+    }
+
+    public function getDischargeSummaryDates($hcpIdDb)
+    {
+        $rows = $this->db->select('DISTINCT DATE(dfp.discharge_date) as discharge_date', false)
+            ->from('discharge_followup_plan dfp')
+            ->join('patient_details pd', 'pd.id = dfp.patient_id')
+            ->where('pd.patientHcpDbId', $hcpIdDb)
+            ->where('pd.deleteStatus', '0')
+            ->where('dfp.discharge_date IS NOT NULL', null, false)
+            ->get()
+            ->result();
+
+        return array_map(function ($r) {
+            return $r->discharge_date;
+        }, $rows);
     }
 
     public function getDischargeFollowupDates($hcpIdDb)

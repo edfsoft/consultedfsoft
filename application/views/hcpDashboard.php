@@ -531,8 +531,70 @@
                 </div>
 
                 <!-- Section 4 -->
-                <!-- Discharge Follow-up Summary -->
-                <div class="card col-12 rounded-5 mx-1 mt-3">
+                <div class="d-lg-flex justify-content-between mx-2">
+                    <!-- Discharge Summary -->
+                    <div class="card col-12 col-lg-6 rounded-5 mx-1 mt-3">
+                        <div class="card-body p-4">
+
+                            <p style="font-size:20px;font-weight:500;color:#00ad8e"
+                                class="pb-3 d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-file-earmark-medical pe-3"></i>Discharge Summary</span>
+                                <span id="dischargeSummaryCount" class="px-2"
+                                    style="font-size:16px;color:#00ad8e;border:2px solid #00ad8e;border-radius:50%;">0</span>
+                            </p>
+
+                            <div class="rounded-4 px-3">
+
+                                <!-- Date Header -->
+                                <div class="d-flex justify-content-between align-items-center mb-3"
+                                    style="background:#fff;color:#00ad8e;border-radius:12px;padding:10px 20px;border:2px solid #00ad8e">
+
+                                    <button id="prevDayBtnDischargeSummary" class="btn btn-link p-0"
+                                        style="font-size:1.5rem;color:#00ad8e">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </button>
+
+                                    <div class="text-center">
+                                        <h5 class="mb-0 fw-semibold d-flex align-items-center gap-2 justify-content-center">
+                                            <span id="dischargeSummaryDate"></span>
+
+                                            <input type="date" id="dischargeSummaryCalendar"
+                                                style="opacity:0;position:absolute;pointer-events:none">
+
+                                            <i class="bi bi-calendar-event ms-md-3 ms-1" id="dischargeSummaryCalendarIcon"
+                                                style="cursor:pointer;font-size:1.5rem"></i>
+                                        </h5>
+                                        <small id="dischargeSummaryDay"></small>
+                                    </div>
+
+                                    <button id="nextDayBtnDischargeSummary" class="btn btn-link p-0"
+                                        style="font-size:1.5rem;color:#00ad8e">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Table -->
+                                <div class="table-responsive" style="max-height:300px">
+                                    <table class="table align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>S.No</th>
+                                                <th>Patient ID</th>
+                                                <th>Patient Name</th>
+                                                <th>Mobile Number</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dischargeSummaryTableBody"></tbody>
+                                    </table>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Discharge Follow-up Summary -->
+                    <div class="card col-12 col-lg-6 rounded-5 mx-1 mt-3">
                     <div class="card-body p-4">
 
                         <p style="font-size:20px;font-weight:500;color:#00ad8e"
@@ -601,6 +663,7 @@
 
                         </div>
                     </div>
+                </div>
                 </div>
             </section>
 
@@ -2080,22 +2143,25 @@
 
 
 
-            <!-- Completed Consultations script -->
+            <!-- Discharge Summary script -->
             <script>
                 document.addEventListener('DOMContentLoaded', function () {
 
-                    const dateEl = document.getElementById('completedConsultDate');
-                    const dayEl = document.getElementById('completedConsultDay');
-                    const tbody = document.getElementById('completedConsultTableBody');
-                    const prevBtn = document.getElementById('prevDayBtnCompletedConsult');
-                    const nextBtn = document.getElementById('nextDayBtnCompletedConsult');
-                    const calIn = document.getElementById('completedConsultCalendar');
-                    const calIcon = document.getElementById('completedConsultCalendarIcon');
-                    const countEl = document.getElementById('completedConsultCount');
+                    const dateEl = document.getElementById('dischargeSummaryDate');
+                    const dayEl = document.getElementById('dischargeSummaryDay');
+                    const tbody = document.getElementById('dischargeSummaryTableBody');
+                    const prevBtn = document.getElementById('prevDayBtnDischargeSummary');
+                    const nextBtn = document.getElementById('nextDayBtnDischargeSummary');
+                    const calIn = document.getElementById('dischargeSummaryCalendar');
+                    const calIcon = document.getElementById('dischargeSummaryCalendarIcon');
+                    const countEl = document.getElementById('dischargeSummaryCount');
 
                     let currentDate = new Date();
 
-                    const baseUrl = '<?= base_url("Healthcareprovider/getCompletedConsultByDate") ?>';
+                    const baseUrl = '<?= base_url("Healthcareprovider/getDischargeSummaryByDate") ?>';
+                    const datesUrl = '<?= base_url("Healthcareprovider/getDischargeSummaryDates") ?>';
+                    let dischargeSummaryDatesSet = new Set();
+                    let fpDischargeSummary = null;
 
                     function formatDisplayDate(date) {
                         return date.toLocaleDateString('en-GB', {
@@ -2114,8 +2180,147 @@
                         dateEl.textContent = formatDisplayDate(currentDate);
                         dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
                         calIn.value = formatApiDate(currentDate);
-                        if (fpFollowup) {
-                            fpFollowup.setDate(currentDate, false);
+                        if (fpDischargeSummary) {
+                            fpDischargeSummary.setDate(currentDate, false);
+                        }
+                    }
+
+                    function loadDischargeSummary() {
+                        updateHeader();
+                        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4">Loading...</td></tr>`;
+
+                        fetch(`${baseUrl}?date=${formatApiDate(currentDate)}`)
+                            .then(res => res.json())
+                            .then(res => {
+                                if (res.success && res.data.length) {
+                                    renderDischargeSummary(res.data);
+                                    countEl.textContent = res.data.length;
+                                } else {
+                                    tbody.innerHTML = `
+                                                <tr>
+                                                    <td colspan="5" class="text-center text-muted py-4">
+                                                        No discharge summaries
+                                                    </td>
+                                                </tr>`;
+                                    countEl.textContent = 0;
+                                }
+                            })
+                            .catch(() => {
+                                tbody.innerHTML = `
+                                            <tr>
+                                                <td colspan="5" class="text-center text-danger">
+                                                    Error loading data
+                                                </td>
+                                            </tr>`;
+                                countEl.textContent = 0;
+                            });
+                    }
+
+                    function renderDischargeSummary(data) {
+                        tbody.innerHTML = '';
+                        data.forEach((row, i) => {
+                            tbody.innerHTML += `
+                 <tr>
+                    <td>${i + 1}.</td>
+                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}#post-discharge-follow-up" class="fieldLink text-dark">${row.patientId}</a></td>
+                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}#post-discharge-follow-up" class="fieldLink text-dark">${row.patient_name}</a></td>
+                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}#post-discharge-follow-up" class="fieldLink text-dark">${row.mobileNumber}</a></td>
+                    <td>
+                        <a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}#post-discharge-follow-up"
+                           class="btn btn-sm btn-secondary">
+                            <i class="bi bi-calendar-check"></i>
+                        </a>
+                    </td>
+                </tr>`;
+                        });
+                    }
+
+                    prevBtn.onclick = () => {
+                        currentDate.setDate(currentDate.getDate() - 1);
+                        loadDischargeSummary();
+                    };
+
+                    nextBtn.onclick = () => {
+                        currentDate.setDate(currentDate.getDate() + 1);
+                        loadDischargeSummary();
+                    };
+
+                    fpDischargeSummary = flatpickr(calIn, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: currentDate,
+                        positionElement: calIcon,
+                        onDayCreate: function (dObj, dStr, fp, dayElem) {
+                            const d = dayElem.dateObj;
+                            const yyyy = d.getFullYear();
+                            const mm = String(d.getMonth() + 1).padStart(2, '0');
+                            const dd = String(d.getDate()).padStart(2, '0');
+                            const dateKey = `${yyyy}-${mm}-${dd}`;
+                            if (dischargeSummaryDatesSet.has(dateKey)) {
+                                dayElem.classList.add('has-followup-data');
+                            }
+                        },
+                        onChange: function (selectedDates) {
+                            if (selectedDates.length) {
+                                currentDate = selectedDates[0];
+                                loadDischargeSummary();
+                            }
+                        }
+                    });
+
+                    fetch(datesUrl)
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success && Array.isArray(res.dates)) {
+                                dischargeSummaryDatesSet = new Set(res.dates);
+                                fpDischargeSummary.redraw();
+                            }
+                        });
+
+                    calIcon.onclick = () => fpDischargeSummary.open();
+
+                    loadDischargeSummary();
+                });
+            </script>
+
+            <!-- Completed Consultations script -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+
+                    const dateEl = document.getElementById('completedConsultDate');
+                    const dayEl = document.getElementById('completedConsultDay');
+                    const tbody = document.getElementById('completedConsultTableBody');
+                    const prevBtn = document.getElementById('prevDayBtnCompletedConsult');
+                    const nextBtn = document.getElementById('nextDayBtnCompletedConsult');
+                    const calIn = document.getElementById('completedConsultCalendar');
+                    const calIcon = document.getElementById('completedConsultCalendarIcon');
+                    const countEl = document.getElementById('completedConsultCount');
+
+                    let currentDate = new Date();
+
+                    const baseUrl = '<?= base_url("Healthcareprovider/getCompletedConsultByDate") ?>';
+                    const datesUrl = '<?= base_url("Healthcareprovider/getCompletedConsultDates") ?>';
+                    let completedConsultDatesSet = new Set();
+                    let fpCompletedConsult = null;
+
+                    function formatDisplayDate(date) {
+                        return date.toLocaleDateString('en-GB', {
+                            day: '2-digit', month: 'short', year: 'numeric'
+                        }).replace(/ /g, ' ');
+                    }
+
+                    function formatApiDate(date) {
+                        const yyyy = date.getFullYear();
+                        const mm = String(date.getMonth() + 1).padStart(2, '0');
+                        const dd = String(date.getDate()).padStart(2, '0');
+                        return `${yyyy}-${mm}-${dd}`;
+                    }
+
+                    function updateHeader() {
+                        dateEl.textContent = formatDisplayDate(currentDate);
+                        dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
+                        calIn.value = formatApiDate(currentDate);
+                        if (fpCompletedConsult) {
+                            fpCompletedConsult.setDate(currentDate, false);
                         }
                     }
 
@@ -2181,12 +2386,38 @@
                         loadCompletedConsult();
                     };
 
-                    calIcon.onclick = () => calIn.showPicker();
+                    fpCompletedConsult = flatpickr(calIn, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: currentDate,
+                        positionElement: calIcon,
+                        onDayCreate: function (dObj, dStr, fp, dayElem) {
+                            const d = dayElem.dateObj;
+                            const yyyy = d.getFullYear();
+                            const mm = String(d.getMonth() + 1).padStart(2, '0');
+                            const dd = String(d.getDate()).padStart(2, '0');
+                            const dateKey = `${yyyy}-${mm}-${dd}`;
+                            if (completedConsultDatesSet.has(dateKey)) {
+                                dayElem.classList.add('has-followup-data');
+                            }
+                        },
+                        onChange: function (selectedDates) {
+                            if (selectedDates.length) {
+                                currentDate = selectedDates[0];
+                                loadCompletedConsult();
+                            }
+                        }
+                    });
 
-                    calIn.onchange = () => {
-                        currentDate = new Date(calIn.value);
-                        loadCompletedConsult();
-                    };
+                    fetch(datesUrl)
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success && Array.isArray(res.dates)) {
+                                completedConsultDatesSet = new Set(res.dates);
+                                fpCompletedConsult.redraw();
+                            }
+                        });
+
+                    calIcon.onclick = () => fpCompletedConsult.open();
 
                     loadCompletedConsult(); // default = today
                 });
@@ -2207,6 +2438,9 @@
                     let currentDate = new Date();
 
                     const baseUrl = '<?= base_url("Healthcareprovider/getFollowUpConsultations") ?>';
+                    const datesUrl = '<?= base_url("Healthcareprovider/getFollowUpConsultDates") ?>';
+                    let nextFollowupDatesSet = new Set();
+                    let fpNextFollowup = null;
 
                     function formatDate(date) {
                         return date.toLocaleDateString('en-GB', {
@@ -2298,12 +2532,38 @@
                         loadAppointments();
                     };
 
-                    calIcon.onclick = () => calIn.showPicker();
+                    fpNextFollowup = flatpickr(calIn, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: currentDate,
+                        positionElement: calIcon,
+                        onDayCreate: function (dObj, dStr, fp, dayElem) {
+                            const d = dayElem.dateObj;
+                            const yyyy = d.getFullYear();
+                            const mm = String(d.getMonth() + 1).padStart(2, '0');
+                            const dd = String(d.getDate()).padStart(2, '0');
+                            const dateKey = `${yyyy}-${mm}-${dd}`;
+                            if (nextFollowupDatesSet.has(dateKey)) {
+                                dayElem.classList.add('has-followup-data');
+                            }
+                        },
+                        onChange: function (selectedDates) {
+                            if (selectedDates.length) {
+                                currentDate = selectedDates[0];
+                                loadAppointments();
+                            }
+                        }
+                    });
 
-                    calIn.onchange = () => {
-                        currentDate = new Date(calIn.value);
-                        loadAppointments();
-                    };
+                    fetch(datesUrl)
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success && Array.isArray(res.dates)) {
+                                nextFollowupDatesSet = new Set(res.dates);
+                                fpNextFollowup.redraw();
+                            }
+                        });
+
+                    calIcon.onclick = () => fpNextFollowup.open();
 
                     loadAppointments();
                 });
@@ -2347,9 +2607,6 @@
                         dateEl.textContent = formatDisplayDate(currentDate);
                         dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
                         calIn.value = formatApiDate(currentDate);
-                        if (fpFollowup) {
-                            fpFollowup.setDate(currentDate, false);
-                        }
                     }
 
                     function loadFollowups() {

@@ -2222,11 +2222,11 @@
                             tbody.innerHTML += `
                  <tr>
                     <td>${i + 1}.</td>
-                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}" class="fieldLink text-dark">${row.patientId}</a></td>
-                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}" class="fieldLink text-dark">${row.patient_name}</a></td>
-                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}" class="fieldLink text-dark">${row.mobileNumber}</a></td>
+                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}#post-discharge-follow-up" class="fieldLink text-dark">${row.patientId}</a></td>
+                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}#post-discharge-follow-up" class="fieldLink text-dark">${row.patient_name}</a></td>
+                    <td><a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}#post-discharge-follow-up" class="fieldLink text-dark">${row.mobileNumber}</a></td>
                     <td>
-                        <a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}"
+                        <a href="<?= base_url('Consultation/consultation/') ?>${row.patientDbId}#post-discharge-follow-up"
                            class="btn btn-sm btn-secondary">
                             <i class="bi bi-calendar-check"></i>
                         </a>

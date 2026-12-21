@@ -248,6 +248,26 @@ class Healthcareprovider extends CI_Controller
         ]);
     }
 
+    public function getDischargeSummaryByDate()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+            return;
+        }
+
+        $date = $this->input->get('date');
+        $dischargeDate = $date ? date('Y-m-d', strtotime($date)) : date('Y-m-d');
+
+        $data = $this->HcpModel->getDischargeSummaryByDate($hcpIdDb, $dischargeDate);
+
+        echo json_encode([
+            'success' => true,
+            'date' => $dischargeDate,
+            'data' => $data
+        ]);
+    }
+
     public function getDischargeFollwupByDate()
     {
         $hcpIdDb = $this->session->userdata('hcpIdDb');

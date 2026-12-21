@@ -290,6 +290,51 @@ class Healthcareprovider extends CI_Controller
         ]);
     }
 
+    public function getCompletedConsultDates()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'dates' => []]);
+            return;
+        }
+
+        $dates = $this->HcpModel->getCompletedConsultDates($hcpIdDb);
+        echo json_encode([
+            'success' => true,
+            'dates' => $dates
+        ]);
+    }
+
+    public function getFollowUpConsultDates()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'dates' => []]);
+            return;
+        }
+
+        $dates = $this->HcpModel->getFollowUpConsultDates($hcpIdDb);
+        echo json_encode([
+            'success' => true,
+            'dates' => $dates
+        ]);
+    }
+
+    public function getDischargeSummaryDates()
+    {
+        $hcpIdDb = $this->session->userdata('hcpIdDb');
+        if (!$hcpIdDb) {
+            echo json_encode(['success' => false, 'dates' => []]);
+            return;
+        }
+
+        $dates = $this->HcpModel->getDischargeSummaryDates($hcpIdDb);
+        echo json_encode([
+            'success' => true,
+            'dates' => $dates
+        ]);
+    }
+
     public function getDischargeFollowupDates()
     {
         $hcpIdDb = $this->session->userdata('hcpIdDb');

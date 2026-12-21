@@ -2159,6 +2159,9 @@
                     let currentDate = new Date();
 
                     const baseUrl = '<?= base_url("Healthcareprovider/getDischargeSummaryByDate") ?>';
+                    const datesUrl = '<?= base_url("Healthcareprovider/getDischargeSummaryDates") ?>';
+                    let dischargeSummaryDatesSet = new Set();
+                    let fpDischargeSummary = null;
 
                     function formatDisplayDate(date) {
                         return date.toLocaleDateString('en-GB', {
@@ -2177,6 +2180,9 @@
                         dateEl.textContent = formatDisplayDate(currentDate);
                         dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
                         calIn.value = formatApiDate(currentDate);
+                        if (fpDischargeSummary) {
+                            fpDischargeSummary.setDate(currentDate, false);
+                        }
                     }
 
                     function loadDischargeSummary() {
@@ -2239,12 +2245,38 @@
                         loadDischargeSummary();
                     };
 
-                    calIcon.onclick = () => calIn.showPicker();
+                    fpDischargeSummary = flatpickr(calIn, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: currentDate,
+                        positionElement: calIcon,
+                        onDayCreate: function (dObj, dStr, fp, dayElem) {
+                            const d = dayElem.dateObj;
+                            const yyyy = d.getFullYear();
+                            const mm = String(d.getMonth() + 1).padStart(2, '0');
+                            const dd = String(d.getDate()).padStart(2, '0');
+                            const dateKey = `${yyyy}-${mm}-${dd}`;
+                            if (dischargeSummaryDatesSet.has(dateKey)) {
+                                dayElem.classList.add('has-followup-data');
+                            }
+                        },
+                        onChange: function (selectedDates) {
+                            if (selectedDates.length) {
+                                currentDate = selectedDates[0];
+                                loadDischargeSummary();
+                            }
+                        }
+                    });
 
-                    calIn.onchange = () => {
-                        currentDate = new Date(calIn.value);
-                        loadDischargeSummary();
-                    };
+                    fetch(datesUrl)
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success && Array.isArray(res.dates)) {
+                                dischargeSummaryDatesSet = new Set(res.dates);
+                                fpDischargeSummary.redraw();
+                            }
+                        });
+
+                    calIcon.onclick = () => fpDischargeSummary.open();
 
                     loadDischargeSummary();
                 });
@@ -2266,6 +2298,9 @@
                     let currentDate = new Date();
 
                     const baseUrl = '<?= base_url("Healthcareprovider/getCompletedConsultByDate") ?>';
+                    const datesUrl = '<?= base_url("Healthcareprovider/getCompletedConsultDates") ?>';
+                    let completedConsultDatesSet = new Set();
+                    let fpCompletedConsult = null;
 
                     function formatDisplayDate(date) {
                         return date.toLocaleDateString('en-GB', {
@@ -2284,6 +2319,9 @@
                         dateEl.textContent = formatDisplayDate(currentDate);
                         dayEl.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
                         calIn.value = formatApiDate(currentDate);
+                        if (fpCompletedConsult) {
+                            fpCompletedConsult.setDate(currentDate, false);
+                        }
                     }
 
                     function loadCompletedConsult() {
@@ -2348,12 +2386,38 @@
                         loadCompletedConsult();
                     };
 
-                    calIcon.onclick = () => calIn.showPicker();
+                    fpCompletedConsult = flatpickr(calIn, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: currentDate,
+                        positionElement: calIcon,
+                        onDayCreate: function (dObj, dStr, fp, dayElem) {
+                            const d = dayElem.dateObj;
+                            const yyyy = d.getFullYear();
+                            const mm = String(d.getMonth() + 1).padStart(2, '0');
+                            const dd = String(d.getDate()).padStart(2, '0');
+                            const dateKey = `${yyyy}-${mm}-${dd}`;
+                            if (completedConsultDatesSet.has(dateKey)) {
+                                dayElem.classList.add('has-followup-data');
+                            }
+                        },
+                        onChange: function (selectedDates) {
+                            if (selectedDates.length) {
+                                currentDate = selectedDates[0];
+                                loadCompletedConsult();
+                            }
+                        }
+                    });
 
-                    calIn.onchange = () => {
-                        currentDate = new Date(calIn.value);
-                        loadCompletedConsult();
-                    };
+                    fetch(datesUrl)
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success && Array.isArray(res.dates)) {
+                                completedConsultDatesSet = new Set(res.dates);
+                                fpCompletedConsult.redraw();
+                            }
+                        });
+
+                    calIcon.onclick = () => fpCompletedConsult.open();
 
                     loadCompletedConsult(); // default = today
                 });
@@ -2374,6 +2438,9 @@
                     let currentDate = new Date();
 
                     const baseUrl = '<?= base_url("Healthcareprovider/getFollowUpConsultations") ?>';
+                    const datesUrl = '<?= base_url("Healthcareprovider/getFollowUpConsultDates") ?>';
+                    let nextFollowupDatesSet = new Set();
+                    let fpNextFollowup = null;
 
                     function formatDate(date) {
                         return date.toLocaleDateString('en-GB', {
@@ -2465,12 +2532,38 @@
                         loadAppointments();
                     };
 
-                    calIcon.onclick = () => calIn.showPicker();
+                    fpNextFollowup = flatpickr(calIn, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: currentDate,
+                        positionElement: calIcon,
+                        onDayCreate: function (dObj, dStr, fp, dayElem) {
+                            const d = dayElem.dateObj;
+                            const yyyy = d.getFullYear();
+                            const mm = String(d.getMonth() + 1).padStart(2, '0');
+                            const dd = String(d.getDate()).padStart(2, '0');
+                            const dateKey = `${yyyy}-${mm}-${dd}`;
+                            if (nextFollowupDatesSet.has(dateKey)) {
+                                dayElem.classList.add('has-followup-data');
+                            }
+                        },
+                        onChange: function (selectedDates) {
+                            if (selectedDates.length) {
+                                currentDate = selectedDates[0];
+                                loadAppointments();
+                            }
+                        }
+                    });
 
-                    calIn.onchange = () => {
-                        currentDate = new Date(calIn.value);
-                        loadAppointments();
-                    };
+                    fetch(datesUrl)
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success && Array.isArray(res.dates)) {
+                                nextFollowupDatesSet = new Set(res.dates);
+                                fpNextFollowup.redraw();
+                            }
+                        });
+
+                    calIcon.onclick = () => fpNextFollowup.open();
 
                     loadAppointments();
                 });

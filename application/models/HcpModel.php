@@ -262,7 +262,7 @@ class HcpModel extends CI_Model
 
     public function getDischargeFollwupByDate($hcpIdDb, $date)
     {
-        return $this->db->select('pf.id, pf.status, pf.followup_date, dfp.patient_id, dfp.appointment_date, dfp.discharge_date, dfp.next_review_date, dfp.notes, CONCAT(pd.firstName, " ", pd.lastName) as patient_name, pd.patientId, pd.mobileNumber, pd.id as patientDbId')
+        $followups = $this->db->select('pf.id, pf.status, pf.followup_date, dfp.id as plan_id, dfp.patient_id, dfp.appointment_date, dfp.discharge_date, dfp.next_review_date, dfp.notes, CONCAT(pd.firstName, " ", pd.lastName) as patient_name, pd.patientId, pd.mobileNumber, pd.id as patientDbId')
             ->from('patient_followups pf')
             ->join('discharge_followup_plan dfp', 'dfp.id = pf.plan_id')
             ->join('patient_details pd', 'pd.id = dfp.patient_id')
@@ -272,6 +272,27 @@ class HcpModel extends CI_Model
             ->order_by('pf.id', 'DESC')
             ->get()
             ->result();
+
+        $existingPlanIds = array_map(function ($r) {
+            return $r->plan_id;
+        }, $followups);
+
+        $this->db->select('NULL as id, "Pending" as status, dfp.next_review_date as followup_date, dfp.id as plan_id, dfp.patient_id, dfp.appointment_date, dfp.discharge_date, dfp.next_review_date, dfp.notes, CONCAT(pd.firstName, " ", pd.lastName) as patient_name, pd.patientId, pd.mobileNumber, pd.id as patientDbId', false)
+            ->from('discharge_followup_plan dfp')
+            ->join('patient_details pd', 'pd.id = dfp.patient_id')
+            ->where('DATE(dfp.next_review_date)', $date)
+            ->where('pd.patientHcpDbId', $hcpIdDb)
+            ->where('pd.deleteStatus', '0');
+
+        if (!empty($existingPlanIds)) {
+            $this->db->where_not_in('dfp.id', $existingPlanIds);
+        }
+
+        $reviewPlans = $this->db->order_by('dfp.id', 'DESC')
+            ->get()
+            ->result();
+
+        return array_merge($followups, $reviewPlans);
     }
 
     public function getCompletedConsultDates($hcpIdDb)
@@ -320,7 +341,7 @@ class HcpModel extends CI_Model
 
     public function getDischargeFollowupDates($hcpIdDb)
     {
-        $rows = $this->db->select('DISTINCT DATE(pf.followup_date) as followup_date', false)
+        $pfRows = $this->db->select('DISTINCT DATE(pf.followup_date) as followup_date', false)
             ->from('patient_followups pf')
             ->join('discharge_followup_plan dfp', 'dfp.id = pf.plan_id')
             ->join('patient_details pd', 'pd.id = dfp.patient_id')
@@ -330,9 +351,21 @@ class HcpModel extends CI_Model
             ->get()
             ->result();
 
-        return array_map(function ($r) {
-            return $r->followup_date;
-        }, $rows);
+        $reviewRows = $this->db->select('DISTINCT DATE(dfp.next_review_date) as followup_date', false)
+            ->from('discharge_followup_plan dfp')
+            ->join('patient_details pd', 'pd.id = dfp.patient_id')
+            ->where('pd.patientHcpDbId', $hcpIdDb)
+            ->where('pd.deleteStatus', '0')
+            ->where('dfp.next_review_date IS NOT NULL', null, false)
+            ->get()
+            ->result();
+
+        $dates = array_merge(
+            array_map(function ($r) { return $r->followup_date; }, $pfRows),
+            array_map(function ($r) { return $r->followup_date; }, $reviewRows)
+        );
+
+        return array_values(array_unique($dates));
     }
 
     public function mark_discharge_followup_completed($id, $remarks = '')
